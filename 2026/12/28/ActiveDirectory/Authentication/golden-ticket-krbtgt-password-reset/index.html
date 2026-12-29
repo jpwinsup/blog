@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-180187723-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-180187723-1');
+</script>
+<!-- End Google Analytics -->
+
+  <script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "zn52tkiuya");
+</script>
+
+  
+  <title>ゴールデン チケット攻撃と krbtgt アカウントのパスワード リセットについて | Microsoft Japan Windows Technology Support Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="description" content="本記事はマイクロソフト社員によって公開されております。 こんにちは。Windows Commercial Support Directory Services チームです。 本記事では、影響がドメイン全体に及ぶ攻撃の一つである「ゴールデン チケット攻撃」の概要と、対処策である krbtgt アカウントのパスワード リセットについて、手順、影響、影響を抑える方法、定期的な実施の考え方をご案内します。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ゴールデン チケット攻撃と krbtgt アカウントのパスワード リセットについて">
+<meta property="og:url" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/index.html">
+<meta property="og:site_name" content="Microsoft Japan Windows Technology Support Blog">
+<meta property="og:description" content="本記事はマイクロソフト社員によって公開されております。 こんにちは。Windows Commercial Support Directory Services チームです。 本記事では、影響がドメイン全体に及ぶ攻撃の一つである「ゴールデン チケット攻撃」の概要と、対処策である krbtgt アカウントのパスワード リセットについて、手順、影響、影響を抑える方法、定期的な実施の考え方をご案内します。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/kerberos-flow.svg">
+<meta property="og:image" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/golden-ticket.svg">
+<meta property="og:image" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/key-history.svg">
+<meta property="og:image" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/method-choice.svg">
+<meta property="og:image" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/wait-timeline.svg">
+<meta property="og:image" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/reset-procedure.svg">
+<meta property="og:image" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/recovery-flow.svg">
+<meta property="article:published_time" content="2026-12-28T15:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-29T08:19:38.916Z">
+<meta property="article:author" content="Microsoft Japan Windows Technology Support Team">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/kerberos-flow.svg">
+  
+    <link rel="alternate" href="/blog/atom.xml" title="Microsoft Japan Windows Technology Support Blog" type="application/atom+xml">
+  
+
+  <link rel="icon" href="/blog/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/blog/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/blog/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/blog/favicon-16x16.png">
+  <link rel="manifest" href="/blog/site.webmanifest">
+  <link rel="mask-icon" href="/blog/safari-pinned-tab.svg" color="#5bbad5">
+  <meta name="msapplication-TileColor" content="#ffffff">
+  <meta name="theme-color" content="#ffffff">
+  
+    <link href="//fonts.googleapis.com/css?family=Source+Code+Pro" rel="stylesheet" type="text/css">
+  
+  
+<link rel="stylesheet" href="/blog/css/style.css">
+
+<meta name="generator" content="Hexo 5.2.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="site-header-logo"></div>
+  <div id="site-header-blog-wrapper"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"></a>
+        <div id="ms-logo"></div>
+        
+          <a class="main-nav-link" href="/blog/">Home</a>
+        
+          <a class="main-nav-link" href="/blog/archives">Archives</a>
+        
+        <a class="main-nav-link" target="_blank" rel="noopener" href="https://cssjpn.github.io/">サポート情報</a>
+      </nav>
+      <nav id="sub-nav">
+        
+          <a id="nav-rss-link" class="nav-icon" href="/blog/atom.xml" title="RSSフィード"></a>
+        
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//www.bing.com/search" method="get" accept-charset="UTF-8" name="bing-search" onsubmit="var f=this;if(f['q'].value){var searchUrl =  'https://www.bing.com/search?q=' +  encodeURIComponent(f['q'].value + ' site:' + f['sitesearch'].value) ;window.open(searchUrl, 'blank') };return false;" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="検索"><button type="submit" id="nav-search-btn" class="search-form-submit"></button><input type="hidden" name="sitesearch" value="https://jpwinsup.github.io/blog"></form>
+      </div>
+    </div>
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/blog/" id="logo">Microsoft Japan Windows Technology Support Blog</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/blog/" id="subtitle">日本マイクロソフト Windows Support チームによる、サポート情報 Blog です。</a>
+        </h2>
+      
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset" class="article article-type-post" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+    
+    
+      <header class="article-header-single">
+        
+  
+    <h1 class="article-title" itemprop="name">
+      ゴールデン チケット攻撃と krbtgt アカウントのパスワード リセットについて
+    </h1>
+  
+
+      </header>
+      <div class="article-share">
+        Published Date: 
+        <a href="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/" class="article-date-single">
+  <time datetime="2026-12-28T15:00:00.000Z" itemprop="datePublished">2026-12-29</time>
+</a>
+        
+  <div class="article-category">
+    <a class="article-category-link" href="/blog/categories/Active-Directory/">Active Directory</a>►<a class="article-category-link" href="/blog/categories/Active-Directory/Authentication/">Authentication</a>
+  </div>
+
+        
+        <a href="https://github.com/jpwinsup/blog/issues/new?title=&body=%EF%BB%BF%0A%0A---%0A%0A%23%23%23%23+Document+Details%0A%0A*+Article+ID%3A+5584ecae-7d46-5a88-aba3-a3710ed9bee0%0A*+TITLE%3A+%E3%82%B4%E3%83%BC%E3%83%AB%E3%83%87%E3%83%B3+%E3%83%81%E3%82%B1%E3%83%83%E3%83%88%E6%94%BB%E6%92%83%E3%81%A8+krbtgt+%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%81%AE%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89+%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6%0A*+URL+https%3A%2F%2Fjpwinsup.github.io%2Fblog%2F2026%2F12%2F28%2FActiveDirectory%2FAuthentication%2Fgolden-ticket-krbtgt-password-reset%2F%0A*+SourceFileName%3A+source%2F_posts%2FActiveDirectory%2FAuthentication%2Fgolden-ticket-krbtgt-password-reset.md%0A" class="article-github-issue-link" target="_blank" rel="noopener noreferrer">feedback</a>
+        
+        <a data-url="https://jpwinsup.github.io/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/" data-id="cmy8fzqh001nhur2vdtjccqdg" class="article-share-link">共有</a>
+      </div>
+    
+    <div class="article-entry" itemprop="articleBody">
+      
+        <p>本記事はマイクロソフト社員によって公開されております。</p>
+<p>こんにちは。Windows Commercial Support Directory Services チームです。</p>
+<p>本記事では、影響がドメイン全体に及ぶ攻撃の一つである「ゴールデン チケット攻撃」の概要と、対処策である krbtgt アカウントのパスワード リセットについて、手順、影響、影響を抑える方法、定期的な実施の考え方をご案内します。</p>
+<h2 id="本記事の要点"><a href="#本記事の要点" class="headerlink" title="本記事の要点"></a>本記事の要点</h2><ul>
+<li>ゴールデン チケットは、krbtgt アカウントの鍵を入手した攻撃者が偽造する TGT (チケット保証チケット) です。</li>
+<li>対処策は、krbtgt アカウントのパスワードを <strong>2 回</strong> リセットすることです。漏洩した可能性がある鍵を使えなくすることが目的です。</li>
+<li>通常は、1 回目と 2 回目の間を <strong>10 時間以上</strong> 空けてリセットする進め方をご検討ください。</li>
+<li>侵害への対応で、漏洩した鍵をすぐに使えなくする必要がある場合は、2 回続けてリセットした後、端末やサーバーを <strong>再起動</strong> して新しい TGT を取得させる進め方をご検討ください。すぐに再起動できない場合は、暫定的な対処として <code>klist purge</code> でのチケットの削除をご検討ください。</li>
+<li>侵害が疑われる場合は、リセットだけでは対応として十分ではありません。組織内のセキュリティ部門や外部のセキュリティ ベンダーなど、インシデント対応の専門家に相談のうえ、復旧計画全体の中で実施することをご検討ください。</li>
+<li>侵害の兆候がない場合も、定期的なリセットをお勧めします。</li>
+</ul>
+<h2 id="目次"><a href="#目次" class="headerlink" title="目次"></a>目次</h2><ul>
+<li><a href="#1-%E3%82%B4%E3%83%BC%E3%83%AB%E3%83%87%E3%83%B3-%E3%83%81%E3%82%B1%E3%83%83%E3%83%88%E6%94%BB%E6%92%83%E3%81%A8%E3%81%AF">1. ゴールデン チケット攻撃とは</a></li>
+<li><a href="#2-%E5%AF%BE%E5%87%A6%E7%AD%96%E3%81%AF-krbtgt-%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%81%AE%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%81%AE-2-%E5%9B%9E%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88">2. 対処策は krbtgt アカウントのパスワードの 2 回リセット</a></li>
+<li><a href="#3-%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E5%89%8D%E3%81%AE%E7%A2%BA%E8%AA%8D%E4%BA%8B%E9%A0%85">3. リセット前の確認事項</a></li>
+<li><a href="#4-%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%81%AE%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E6%89%8B%E9%A0%86">4. パスワードのリセット手順</a></li>
+<li><a href="#5-%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%AB%E3%82%88%E3%82%8B%E5%BD%B1%E9%9F%BF%E3%81%A8%E5%AF%BE%E5%87%A6">5. リセットによる影響と対処</a></li>
+<li><a href="#6-krbtgt-%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%81%AE%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%81%AF%E5%AE%9A%E6%9C%9F%E7%9A%84%E3%81%AB%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%99%E3%81%B9%E3%81%8D%E3%81%8B">6. krbtgt アカウントのパスワードは定期的にリセットすべきか</a></li>
+<li><a href="#7-%E4%BE%B5%E5%AE%B3%E3%81%8C%E7%96%91%E3%82%8F%E3%82%8C%E3%82%8B%E5%A0%B4%E5%90%88">7. 侵害が疑われる場合</a></li>
+<li><a href="#8-%E3%81%9D%E3%81%AE%E4%BB%96%E3%81%AE-krbtgt-%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88">8. その他の krbtgt アカウント</a></li>
+<li><a href="#%E5%8F%82%E8%80%83%E6%83%85%E5%A0%B1">参考情報</a></li>
+</ul>
+<hr>
+<h2 id="1-ゴールデン-チケット攻撃とは"><a href="#1-ゴールデン-チケット攻撃とは" class="headerlink" title="1. ゴールデン チケット攻撃とは"></a>1. ゴールデン チケット攻撃とは</h2><hr>
+<h3 id="Kerberos-認証と-krbtgt-アカウント"><a href="#Kerberos-認証と-krbtgt-アカウント" class="headerlink" title="Kerberos 認証と krbtgt アカウント"></a>Kerberos 認証と krbtgt アカウント</h3><p>Active Directory の Kerberos 認証では、ドメイン コントローラー (DC) 上の KDC (キー配布センター) がチケットを発行します。</p>
+<img src="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/kerberos-flow.svg" class="" title="Kerberos 認証の流れ" alt="Kerberos 認証の流れ">
+
+<p>TGT は、<strong>krbtgt</strong> アカウントのパスワードから生成される鍵で暗号化されます。<br>KDC は、この鍵で TGT を復号して正当性を確認し、TGT に含まれるユーザーやグループの情報をもとにサービス チケットを発行します。</p>
+<p>krbtgt は KDC のサービス アカウントで、ドメインの作成時に自動的に作成されます。<br>削除、名前の変更、有効化はできません。</p>
+<h3 id="ゴールデン-チケット"><a href="#ゴールデン-チケット" class="headerlink" title="ゴールデン チケット"></a>ゴールデン チケット</h3><p>krbtgt アカウントの鍵が攻撃者に漏れると、攻撃者は任意の内容の TGT を偽造できるようになります。<br>この偽造された TGT を <strong>ゴールデン チケット</strong> と呼びます。</p>
+<img src="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/golden-ticket.svg" class="" title="正規の TGT とゴールデン チケット" alt="正規の TGT とゴールデン チケット">
+
+<p>ゴールデン チケットが悪用されると、次のような影響があります。</p>
+<ul>
+<li>任意のユーザーになりすまして、ドメインのリソースにアクセスされる可能性があります。</li>
+<li>チケットに含まれるグループの情報が偽装され、高い権限を持つユーザーとして扱われる可能性があります。</li>
+<li>krbtgt アカウントのパスワードは定期的に自動変更される仕組みがないため、対処するまで影響が続きます。</li>
+</ul>
+<p>krbtgt の鍵は DC の Active Directory データベースに保存されています。<br>そのため、鍵が漏れた場合は、DC (バックアップを含む) やドメインの高い権限を持つアカウントがすでに侵害されている可能性があります。</p>
+<hr>
+<h2 id="2-対処策は-krbtgt-アカウントのパスワードの-2-回リセット"><a href="#2-対処策は-krbtgt-アカウントのパスワードの-2-回リセット" class="headerlink" title="2. 対処策は krbtgt アカウントのパスワードの 2 回リセット"></a>2. 対処策は krbtgt アカウントのパスワードの 2 回リセット</h2><hr>
+<p>krbtgt アカウントのパスワードのリセットは、漏洩した可能性がある鍵を使えなくするための対処策です。</p>
+<p>DC は krbtgt アカウントのパスワードを、現在のものと 1 つ前のものの 2 世代分保持します。<br>そのため、1 回リセットしただけでは漏洩した鍵が 1 つ前の鍵として残り、その鍵で偽造された TGT は引き続き使用できます。<br>2 回リセットすると、漏洩した鍵が履歴から削除されます。</p>
+<img src="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/key-history.svg" class="" title="2 回のリセットによる鍵の移り変わり" alt="2 回のリセットによる鍵の移り変わり">
+
+<h3 id="リセットの進め方"><a href="#リセットの進め方" class="headerlink" title="リセットの進め方"></a>リセットの進め方</h3><p>ただし、実際に 2 回リセットする際には、認証への影響を考慮する必要があります。<br>2 回目のリセットがすべての DC に反映されると、漏洩した鍵だけでなく、その鍵で発行された正規の TGT も使用できなくなります。<br>そのため、古い TGT を保持したままの端末やサーバーでは、認証に失敗する可能性があります。</p>
+<p>この影響を抑えるには、端末やサーバーが新しい鍵で発行された TGT を取得できるように進めることが重要です。<br>具体的には、2 回目のリセットまで時間を空けて TGT が切り替わるのを待つ方法と、2 回のリセット後に再起動などで TGT を取得し直す方法があります。</p>
+<img src="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/method-choice.svg" class="" title="リセットの進め方" alt="リセットの進め方">
+
+<h4 id="10-時間以上空けてリセットする場合"><a href="#10-時間以上空けてリセットする場合" class="headerlink" title="10 時間以上空けてリセットする場合"></a>10 時間以上空けてリセットする場合</h4><p>侵害への対応で漏洩した鍵をすぐに使えなくする必要がある場合を除き、この進め方をご検討ください。<br>1 回目のリセット (4 章の手順 4 まで) の後、10 時間以上待ってから 2 回目のリセット (手順 5) を実施します。<br>10 時間は、Kerberos ポリシーの [チケットの最長有効期間] と [サービス チケットの最長有効期間] の既定値です。<br>値を延長している場合は、その値より長く待ちます。<br>なお、公開情報の <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password">Active Directory フォレストの回復 - krbtgt パスワードのリセット</a> では、リセット間に 10 時間以上空ける手順が案内されています。</p>
+<p>この間に、1 回目のリセット前の鍵 (鍵 A) で発行された正規の TGT は有効期限を迎えるか、リセット後の鍵 (鍵 B) で更新されるため、再起動しなくても影響を抑えられます。</p>
+<img src="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/wait-timeline.svg" class="" title="10 時間以上空ける理由" alt="10 時間以上空ける理由">
+
+<p>ただし、待っている間は、漏洩した鍵で偽造された TGT も使用できます。<br>侵害への対応でこの方法を選ぶ場合は、このリスクを踏まえてご検討ください。</p>
+<p>Kerberos ポリシーは、グループ ポリシーの次の場所にあります。</p>
+<p>[コンピューターの構成] &gt; [ポリシー] &gt; [Windows の設定] &gt; [セキュリティの設定] &gt; [アカウント ポリシー] &gt; [Kerberos ポリシー]</p>
+<p>端末が保持している TGT の有効期限は、<code>klist</code> コマンドで確認できます。<br>サーバーが <code>krbtgt/&lt;ドメイン名&gt;</code> となっているチケットの終了時刻をご確認ください。</p>
+<h4 id="続けて-2-回リセットする場合"><a href="#続けて-2-回リセットする場合" class="headerlink" title="続けて 2 回リセットする場合"></a>続けて 2 回リセットする場合</h4><p>侵害への対応で、漏洩した鍵をすぐに使えなくする必要がある場合は、2 回続けてリセットし、その後に krbtgt のパスワードをリセットしたドメインに参加している端末やサーバー (DC を含む) を再起動する進め方をご検討ください。<br>この場合、再起動が完了するまでは認証に失敗する可能性があります。<br>すぐに再起動できない端末やサーバーでは、暫定的な対処として <code>klist purge</code> でのキャッシュされたチケットの削除をご検討ください。</p>
+<hr>
+<h2 id="3-リセット前の確認事項"><a href="#3-リセット前の確認事項" class="headerlink" title="3. リセット前の確認事項"></a>3. リセット前の確認事項</h2><hr>
+<p>作業の前に、次の項目の確認をご検討ください。</p>
+<table>
+<thead>
+<tr>
+<th align="center">項目</th>
+<th align="left">確認内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">侵害の有無</td>
+<td align="left">侵害が疑われる場合は、先に「<a href="#7-%E4%BE%B5%E5%AE%B3%E3%81%8C%E7%96%91%E3%82%8F%E3%82%8C%E3%82%8B%E5%A0%B4%E5%90%88">7. 侵害が疑われる場合</a>」をご確認ください。</td>
+</tr>
+<tr>
+<td align="center">アカウント</td>
+<td align="left">本記事の手順は、対象ドメインの Domain Admins グループのメンバーであるアカウントを使用する前提です。</td>
+</tr>
+<tr>
+<td align="center">進め方</td>
+<td align="left">漏洩した鍵をすぐに使えなくする必要があるかを踏まえて、<a href="#%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%AE%E9%80%B2%E3%82%81%E6%96%B9">リセットの進め方</a> をご検討ください。続けて 2 回リセットする場合は、再起動できないサーバーやアプリがあるかの確認もご検討ください。</td>
+</tr>
+<tr>
+<td align="center">バックアップ</td>
+<td align="left">DC のバックアップの取得をご検討ください。</td>
+</tr>
+<tr>
+<td align="center">パスワード<br>フィルター</td>
+<td align="left">DC にカスタム パスワード フィルターを導入している場合、リセットが失敗することがあります (<a href="#%E5%8F%82%E8%80%83%E6%83%85%E5%A0%B1">参考情報</a> を参照)。</td>
+</tr>
+<tr>
+<td align="center">影響を受けるシステム</td>
+<td align="left">Windows 以外の Kerberos クライアントやアプライアンス、信頼先ドメインのリソースを利用するシステムの洗い出しをご検討ください。</td>
+</tr>
+<tr>
+<td align="center">作業時間帯</td>
+<td align="left">リセットと再起動は、利用者への影響が少ない時間帯での実施をご検討ください。</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="4-パスワードのリセット手順"><a href="#4-パスワードのリセット手順" class="headerlink" title="4. パスワードのリセット手順"></a>4. パスワードのリセット手順</h2><hr>
+<p>以下は、書き込み可能な DC が使用する krbtgt アカウントの手順です。<br>krbtgt アカウントはドメインごとに存在するため、フォレストに複数のドメインがある場合は、ドメインごとに実施します。<br>手順 1 から 7 は、どちらの進め方でも使用します。<br>2 回目のリセット (手順 5) までの間隔と、再起動 (手順 6) の対象が異なります。</p>
+<img src="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/reset-procedure.svg" class="" title="リセット手順の全体像" alt="リセット手順の全体像">
+
+<h3 id="手順-1-現在の状態を記録する"><a href="#手順-1-現在の状態を記録する" class="headerlink" title="手順 1. 現在の状態を記録する"></a>手順 1. 現在の状態を記録する</h3><p>リセットがすべての DC に反映されたことを後で確認できるように、現在の値を記録します。<br>以下は確認方法の一例です。<br>対象ドメインの DC で PowerShell を起動し、次のコマンドを実行します。</p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable">$dcs</span> = <span class="built_in">Get-ADDomainController</span> <span class="literal">-Filter</span> * | <span class="built_in">Where-Object</span> &#123; <span class="operator">-not</span> <span class="variable">$_</span>.IsReadOnly &#125;</span><br><span class="line"><span class="keyword">foreach</span> (<span class="variable">$dc</span> <span class="keyword">in</span> <span class="variable">$dcs</span>) &#123;</span><br><span class="line">    <span class="built_in">Get-ADUser</span> <span class="literal">-Identity</span> krbtgt <span class="literal">-Server</span> <span class="variable">$dc</span>.HostName <span class="literal">-Properties</span> PasswordLastSet, msDS<span class="literal">-KeyVersionNumber</span> |</span><br><span class="line">        <span class="built_in">Select-Object</span> <span class="selector-tag">@</span>&#123; Name = <span class="string">&#x27;DC&#x27;</span>; Expression = &#123; <span class="variable">$dc</span>.HostName &#125; &#125;, PasswordLastSet, msDS<span class="literal">-KeyVersionNumber</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>PasswordLastSet</code> : パスワードが最後に変更された日時</li>
+<li><code>msDS-KeyVersionNumber</code> : 鍵のバージョン番号</li>
+</ul>
+<h3 id="手順-2-1-回目のリセットを実施する"><a href="#手順-2-1-回目のリセットを実施する" class="headerlink" title="手順 2. 1 回目のリセットを実施する"></a>手順 2. 1 回目のリセットを実施する</h3><ol>
+<li>書き込み可能な DC (PDC エミュレーターなど) にサインインし、[Active Directory ユーザーとコンピューター] を起動します。</li>
+<li>コンソール ツリーの最上部に表示される接続先が、サインインした DC であることを確認します。</li>
+<li>[表示] &gt; [拡張機能] を選びます。</li>
+<li>ドメインの [Users] コンテナーで [krbtgt] を右クリックし、[パスワードのリセット] を選択します。</li>
+<li>新しいパスワードの欄と確認の欄は、何も入力せず空欄のままにします。</li>
+<li>[ユーザーは次回ログオン時にパスワード変更が必要] のチェックを外し、[OK] をクリックします。</li>
+<li>パスワードが変更されたことを示すメッセージで [OK] をクリックします。</li>
+</ol>
+<blockquote>
+<p>公開情報の手順では任意のパスワードを入力しますが、入力した値に関係なく強力なパスワードが生成されます。<br>弊社では、空欄のままでもリセットできることを確認しています。</p>
+</blockquote>
+<h3 id="手順-3-変更をすべての-DC-に複製する"><a href="#手順-3-変更をすべての-DC-に複製する" class="headerlink" title="手順 3. 変更をすべての DC に複製する"></a>手順 3. 変更をすべての DC に複製する</h3><p>手順 2 でパスワードをリセットした DC で、コマンド プロンプトを管理者として起動し、次のコマンドを実行します。</p>
+<figure class="highlight plain"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">repadmin &#x2F;syncall &#x2F;APe</span><br></pre></td></tr></table></figure>
+
+<h3 id="手順-4-すべての-DC-に反映されたことを確認する"><a href="#手順-4-すべての-DC-に反映されたことを確認する" class="headerlink" title="手順 4. すべての DC に反映されたことを確認する"></a>手順 4. すべての DC に反映されたことを確認する</h3><p>手順 1 のコマンドをもう一度実行し、すべての DC が次の状態であることを確認します。</p>
+<ul>
+<li><code>PasswordLastSet</code> が、手順 2 でリセットした日時になっている</li>
+<li><code>msDS-KeyVersionNumber</code> が手順 1 の値より大きく、すべての DC で同じ値になっている</li>
+</ul>
+<p>反映されていない DC がある場合は、レプリケーションの問題を解消してから次の手順に進んでください。</p>
+<h3 id="手順-5-2-回目のリセットを実施する"><a href="#手順-5-2-回目のリセットを実施する" class="headerlink" title="手順 5. 2 回目のリセットを実施する"></a>手順 5. 2 回目のリセットを実施する</h3><p>通常は、手順 4 の確認ができてから <a href="#10-%E6%99%82%E9%96%93%E4%BB%A5%E4%B8%8A%E7%A9%BA%E3%81%91%E3%81%A6%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%99%E3%82%8B%E5%A0%B4%E5%90%88">10 時間以上待ちます</a>。<br>侵害への対応で、漏洩した鍵をすぐに使えなくする必要がある場合は、待たずに続けて実施します。</p>
+<p>2 回目のリセットでは、手順 2 から手順 4 をもう一度実施します。<br>2 回目の手順 4 では、<code>PasswordLastSet</code> が 2 回目のリセット日時になり、<code>msDS-KeyVersionNumber</code> が 1 回目のリセット後より大きくなっていることを確認します。</p>
+<h3 id="手順-6-再起動して新しい-TGT-を取得する"><a href="#手順-6-再起動して新しい-TGT-を取得する" class="headerlink" title="手順 6. 再起動して新しい TGT を取得する"></a>手順 6. 再起動して新しい TGT を取得する</h3><p>続けて 2 回リセットした場合は、2 回目のリセットがすべての DC に反映された後、DC を含むドメイン内のコンピューターを再起動します。<br>10 時間以上空けた場合は、認証に失敗する端末やサーバーがあれば実施します。<br>DC は 1 台ずつ再起動してください。</p>
+<p>公開情報の <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-default-user-accounts#krbtgt-account">Active Directory アカウント</a> では、再起動が機能を回復する唯一の信頼性の高い方法と説明されています。<br>再起動すると、ユーザーとコンピューターがもう一度サインインし、新しい鍵で発行された TGT を取得します。</p>
+<img src="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/recovery-flow.svg" class="" title="新しい TGT を取得する方法" alt="新しい TGT を取得する方法">
+
+<p>すぐに再起動できない端末やサーバーでは、キャッシュされたチケットを削除します。</p>
+<table>
+<thead>
+<tr>
+<th align="center">対象</th>
+<th align="center">コマンド</th>
+<th align="center">実行するコマンド プロンプト</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">サインインしているユーザー</td>
+<td align="center"><code>klist purge</code></td>
+<td align="center">そのユーザーの通常のコマンド プロンプト</td>
+</tr>
+<tr>
+<td align="center">Local System</td>
+<td align="center"><code>klist -li 0x3e7 purge</code></td>
+<td align="center">管理者として実行</td>
+</tr>
+<tr>
+<td align="center">Network Service</td>
+<td align="center"><code>klist -li 0x3e4 purge</code></td>
+<td align="center">管理者として実行</td>
+</tr>
+</tbody></table>
+<p>上記以外のアカウントで実行しているサービスやアプリのチケットは残ります。<br>該当するサービスやアプリがある場合は、サービスやアプリの再起動、または OS の再起動をご検討ください。<br><code>klist purge</code> の後も認証に失敗する場合は、OS を再起動してください。</p>
+<h3 id="手順-7-動作を確認し、バックアップを取得する"><a href="#手順-7-動作を確認し、バックアップを取得する" class="headerlink" title="手順 7. 動作を確認し、バックアップを取得する"></a>手順 7. 動作を確認し、バックアップを取得する</h3><p>業務システムへのサインインやアクセスを確認し、認証エラーが発生していないかを監視します。</p>
+<p>確認後、DC のバックアップを改めて取得します。<br>公開情報の <a target="_blank" rel="noopener" href="https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/faqs-from-the-field-on-krbtgt-reset/2367838">FAQs from the Field on KRBTGT Reset</a> では、リセット前のバックアップから DC を 1 台だけ復元するとレプリケーションできなくなる影響と、回避策として新しい DC を昇格する方法が紹介されています。</p>
+<hr>
+<h2 id="5-リセットによる影響と対処"><a href="#5-リセットによる影響と対処" class="headerlink" title="5. リセットによる影響と対処"></a>5. リセットによる影響と対処</h2><hr>
+<h3 id="想定される影響"><a href="#想定される影響" class="headerlink" title="想定される影響"></a>想定される影響</h3><table>
+<thead>
+<tr>
+<th align="center">タイミング</th>
+<th align="center">発行済みの TGT</th>
+<th align="center">想定される影響</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">1 回目のリセット後</td>
+<td align="center">引き続き使用できる</td>
+<td align="center">基本的に影響はありません</td>
+</tr>
+<tr>
+<td align="center">2 回続けてリセットした後</td>
+<td align="center">発行済みの TGT がすべて使用できない</td>
+<td align="center">再起動などで新しい TGT を取得するまで、ドメイン全体で認証に失敗する可能性があります</td>
+</tr>
+<tr>
+<td align="center">10 時間以上空けて 2 回目のリセット後</td>
+<td align="center">1 回目のリセット前の鍵で暗号化された TGT は使用できない</td>
+<td align="center">影響は抑えられますが、古い鍵で発行された有効期限内の TGT が残る端末やアプリでは、認証に失敗する可能性があります</td>
+</tr>
+</tbody></table>
+<p>公開情報の <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-default-user-accounts#krbtgt-account">Active Directory アカウント</a> では、運用環境で発生するエラーを事前に予測できないため、すべてのコンピューターとユーザーに影響があるものとして想定するよう案内されています。</p>
+<p>認証に失敗する場合は、次のような現象が考えられます。</p>
+<ul>
+<li>ファイル共有やリモート デスクトップ接続など、リソースへのアクセスに失敗する</li>
+<li>アプリやサービスで Kerberos 認証のエラーが発生する</li>
+<li>監査を有効にしている DC のセキュリティ ログに、イベント ID 4769 の失敗 (エラー コード 0x1F など) が記録される</li>
+</ul>
+<p>確立済みのセッション (再認証が必要になるまで) と、NTLM で認証された接続は影響を受けません。<br>一方で、このドメインのアカウントで信頼先のリソースを利用する場合にも影響が出る可能性があります。<br>また、多数の端末が一斉にチケットを再取得すると、DC の負荷が高くなる可能性もあります。</p>
+<p>公開情報の <a target="_blank" rel="noopener" href="https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/faqs-from-the-field-on-krbtgt-reset/2367838">FAQs from the Field on KRBTGT Reset</a> では、Windows 以外のクライアントが、保持しているチケットの有効期限が切れるまで新しいチケットを取得できなかった事例が紹介されています。</p>
+<h3 id="影響を抑える方法"><a href="#影響を抑える方法" class="headerlink" title="影響を抑える方法"></a>影響を抑える方法</h3><p>次の対応をご検討ください。</p>
+<ul>
+<li>漏洩した鍵をすぐに使えなくする必要がない場合は、<a href="#10-%E6%99%82%E9%96%93%E4%BB%A5%E4%B8%8A%E7%A9%BA%E3%81%91%E3%81%A6%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%99%E3%82%8B%E5%A0%B4%E5%90%88">2 回のリセットを 10 時間以上空ける</a></li>
+<li>1 回目のリセットがすべての DC に反映されたことを確認してから、2 回目を実施する</li>
+<li>再起動の対象、順序、担当者を事前に決めておく</li>
+<li>検証環境で業務システムの動作を事前に確認する</li>
+<li>Windows 以外の製品は、チケットのキャッシュの扱いを製品の提供元に確認する</li>
+</ul>
+<h3 id="認証に失敗した場合の対処"><a href="#認証に失敗した場合の対処" class="headerlink" title="認証に失敗した場合の対処"></a>認証に失敗した場合の対処</h3><p><a href="#%E6%89%8B%E9%A0%86-6-%E5%86%8D%E8%B5%B7%E5%8B%95%E3%81%97%E3%81%A6%E6%96%B0%E3%81%97%E3%81%84-TGT-%E3%82%92%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B">手順 6</a> の方法で、対象の端末やサーバーに新しい TGT を取得させることをご検討ください。</p>
+<hr>
+<h2 id="6-krbtgt-アカウントのパスワードは定期的にリセットすべきか"><a href="#6-krbtgt-アカウントのパスワードは定期的にリセットすべきか" class="headerlink" title="6. krbtgt アカウントのパスワードは定期的にリセットすべきか"></a>6. krbtgt アカウントのパスワードは定期的にリセットすべきか</h2><hr>
+<p>定期的なリセットをお勧めしております。</p>
+<ul>
+<li>公開情報の「Active Directory アカウント」の <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-default-user-accounts#krbtgt-account-maintenance-considerations">KRBTGT アカウントのメンテナンスに関する考慮事項</a> では、特権サービス アカウントと同様に、定期的なスケジュールでパスワードを変更するよう案内しています。</li>
+<li>Microsoft Defender for Identity の <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/defender-for-identity/security-posture-assessments/accounts#change-password-for-krbtgt-account">アカウント セキュリティ体制の評価</a> では、パスワードが 180 日以上変更されていない krbtgt アカウントをセキュリティ体制の推奨事項として表示し、10 時間以上の間隔を空けた 2 回のリセットを勧めています。</li>
+</ul>
+<p>krbtgt アカウントのパスワードのリセットについて、製品として固定の変更間隔は定められておりません。<br>組織のセキュリティ要件、バックアップの周期、運用手順を考慮して、間隔をご検討ください。<br>定期的なリセットは計画して実施する作業のため、再起動を前提としない <a href="#10-%E6%99%82%E9%96%93%E4%BB%A5%E4%B8%8A%E7%A9%BA%E3%81%91%E3%81%A6%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%81%99%E3%82%8B%E5%A0%B4%E5%90%88">10 時間以上空ける方法</a> で 2 回実施することをお勧めします。</p>
+<p>定期的なリセットには、気付かないうちに鍵が漏れていた場合でも、その鍵が使用できる期間を限定する効果が見込めます。<br>一方で、<a href="#7-%E4%BE%B5%E5%AE%B3%E3%81%8C%E7%96%91%E3%82%8F%E3%82%8C%E3%82%8B%E5%A0%B4%E5%90%88">7. 侵害が疑われる場合</a> に記載の通り、攻撃者が DC を操作できる状態にある場合には、たとえ定期的にリセットを行ったとしても、リセット後の新しい鍵も入手される可能性があります。<br>DC と特権アカウントの保護、監視と併せて実施をご検討ください。</p>
+<hr>
+<h2 id="7-侵害が疑われる場合"><a href="#7-侵害が疑われる場合" class="headerlink" title="7. 侵害が疑われる場合"></a>7. 侵害が疑われる場合</h2><hr>
+<p><strong>krbtgt アカウントのパスワードのリセットは、侵害への対応の一部です。</strong><br>侵害が疑われる場合は、組織内のセキュリティ部門や外部のセキュリティ ベンダーなど、インシデント対応の専門家に相談のうえ、復旧計画全体の中で実施することをご検討ください。</p>
+<p>公開情報の <a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/security/ransomware/incident-response-playbook-dart-ransomware-approach">Microsoft インシデント対応チームのランサムウェアアプローチとベスト プラクティス</a> では、侵害を封じ込める手段の 1 つとして、krbtgt アカウントのパスワードを連続して 2 回リセットすることが挙げられています。<br>2 回リセットすると、漏洩した鍵で偽造された TGT は使用できなくなります。<br>ただし、攻撃者が DC を操作できる状態にある場合や、侵入経路、不正なアカウント、バックドアが残っている場合は、リセット後の新しい鍵も入手され、再びゴールデン チケットを作成される可能性があります。</p>
+<p>そのため、封じ込めとして利用する場合も、セキュリティ部門やセキュリティ ベンダーなどの専門家に相談のうえ、侵害されたアカウントの無効化や、侵害されたシステムのネットワークからの分離などと併せて実施することをご検討ください。<br>また、攻撃者を排除した後の復旧作業で、改めて 2 回リセットすることをご検討ください。</p>
+<hr>
+<h2 id="8-その他の-krbtgt-アカウント"><a href="#8-その他の-krbtgt-アカウント" class="headerlink" title="8. その他の krbtgt アカウント"></a>8. その他の krbtgt アカウント</h2><hr>
+<h3 id="読み取り専用ドメイン-コントローラー-RODC"><a href="#読み取り専用ドメイン-コントローラー-RODC" class="headerlink" title="読み取り専用ドメイン コントローラー (RODC)"></a>読み取り専用ドメイン コントローラー (RODC)</h3><p>RODC は、<code>krbtgt_&lt;番号&gt;</code> という RODC ごとの krbtgt アカウントを使用します。<br>本記事の手順で <code>krbtgt</code> アカウントをリセットしても、RODC 用のアカウントの鍵は変更されません。<br>定期的なリセットを実施する場合は、RODC 用のアカウントも対象に含めるかをご検討ください。<br>なお、RODC を利用している間は、このアカウントを削除しないでください。</p>
+<h3 id="Microsoft-Entra-Kerberos-krbtgt-AzureAD"><a href="#Microsoft-Entra-Kerberos-krbtgt-AzureAD" class="headerlink" title="Microsoft Entra Kerberos (krbtgt_AzureAD)"></a>Microsoft Entra Kerberos (krbtgt_AzureAD)</h3><p>Microsoft Entra Kerberos を構成している環境 (Windows Hello for Business のクラウド Kerberos 信頼など) には、<code>krbtgt_AzureAD</code> アカウントがあります。</p>
+<p>このアカウントの鍵は、<a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/entra/identity/authentication/howto-authentication-passwordless-security-key-on-premises#rotate-the-microsoft-entra-kerberos-server-key">Microsoft Entra Kerberos サーバー キーのローテーション手順</a> に従い、<code>Set-AzureADKerberosServer</code> コマンドレットの <code>-RotateServerKey</code> オプションでローテーションします。<br>この公開情報では、他の krbtgt アカウントと同じスケジュールでのローテーションをお勧めしています。<br>オンプレミスの Active Directory と Microsoft Entra ID の両方の鍵を更新する必要があるため、[Active Directory ユーザーとコンピューター] ではリセットしないでください。</p>
+<hr>
+<h2 id="参考情報"><a href="#参考情報" class="headerlink" title="参考情報"></a>参考情報</h2><hr>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password">Active Directory フォレストの回復 - krbtgt パスワードのリセット</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/windows-server/identity/ad-ds/manage/understand-default-user-accounts#krbtgt-account">Active Directory アカウント</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/defender-for-identity/security-posture-assessments/accounts#change-password-for-krbtgt-account">アカウント セキュリティ体制の評価</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/security/ransomware/incident-response-playbook-dart-ransomware-approach">Microsoft インシデント対応チームのランサムウェアアプローチとベスト プラクティス</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/previous-versions/troubleshoot/windows/win32/change-krbtgt-password-may-fail">カスタム パスワード フィルターのインストール時に Krbtgt パスワードの変更が失敗する場合がある</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/klist">klist</a></li>
+<li><a target="_blank" rel="noopener" href="https://learn.microsoft.com/ja-jp/entra/identity/authentication/howto-authentication-passwordless-security-key-on-premises">Microsoft Entra ID を使用してオンプレミスのリソースへのパスワードレス セキュリティ キー サインインを有効にする</a></li>
+<li><a target="_blank" rel="noopener" href="https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/faqs-from-the-field-on-krbtgt-reset/2367838">FAQs from the Field on KRBTGT Reset</a></li>
+</ul>
+<blockquote>
+<p><strong>パスワードのリセットに使用できるスクリプトについて</strong><br><a target="_blank" rel="noopener" href="https://github.com/microsoftarchive/New-KrbtgtKeys.ps1">New-KrbtgtKeys.ps1</a> は、認証の問題が起きる可能性を抑えながら krbtgt アカウントのパスワードをリセットするための PowerShell スクリプトで、RODC の krbtgt アカウントにも対応しています。<br>参考情報に挙げた Microsoft インシデント対応チームの記事や FAQs from the Field on KRBTGT Reset でも紹介されています。<br>ただし、開発は終了しており、リポジトリは 2024 年 3 月にアーカイブされています。<br>利用する場合は、内容をご確認のうえ、検証環境での動作確認をご検討ください。<br>本スクリプトは弊社製品に含まれるものではないため、スクリプトの内容や動作については、製品サポートではご案内できません。</p>
+</blockquote>
+<p>※ 本情報の内容 (リンク先などを含む) は、作成日時点でのものであり、予告なく変更される場合があります。</p>
+
+      
+      
+    </div>
+    <footer class="article-footer">
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/blog/2026/12/25/PublicKeyInfrastructure/DPAPI/DPAPI-Prompt-Deprecation/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前の記事</strong>
+      <div class="article-nav-title">秘密キー付き証明書のインポートで表示される「2027 年 4 月廃止」の警告について</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">カテゴリ</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Activation/">Activation</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Activation/ESU/">ESU</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Activation/security-SPP/">security-SPP</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/">Active Directory</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/Authentication/">Authentication</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/DFSR/">DFSR</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/FunctionalLevel/">FunctionalLevel</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/Group-Policy/">Group Policy</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/Promotion-and-Demotion/">Promotion and Demotion</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/User-Profile/">User Profile</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/Windows-Hello/">Windows Hello</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Active-Directory/Windows-Time-Service/">Windows Time Service</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/AppLocker/">AppLocker</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/AppLocker/Active-Directory/">Active Directory</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/AppLocker/Microsoft-Intune/">Microsoft Intune</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/BitLocker/">BitLocker</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Deployment/">Deployment</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Deployment/Feature-on-demand/">Feature on demand</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Deployment/Sysprep/">Sysprep</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Failover-Clustering/">Failover Clustering</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Failover-Clustering/Azure-Local/">Azure Local</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Failover-Clustering/Configuration-and-Management/">Configuration and Management</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Failover-Clustering/Windows-Server-2025/">Windows Server 2025</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/FileServices/">FileServices</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/FileServices/FTP/">FTP</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/FileServices/SMB/">SMB</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Hyper-V/">Hyper-V</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Hyper-V/Configuration-and-Management/">Configuration and Management</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Hyper-V/Migration/">Migration</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Microsoft-Connected-Cache/">Microsoft Connected Cache</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/">Networking</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/BITS/">BITS</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/Bluetooth/">Bluetooth</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/DHCP/">DHCP</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/DNS/">DNS</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/Firewall/">Firewall</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/LBFO/">LBFO</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/NCSI/">NCSI</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/NetworkInterface/">NetworkInterface</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/Proxy/">Proxy</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Networking/TCPIP/">TCPIP</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/OpenSSH/">OpenSSH</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Performance/">Performance</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Performance/Hang-up-BSoD/">Hang-up/BSoD</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Performance/No-Boot/">No Boot</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Performance/Slow-Response/">Slow Response</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Performance/System-Resource/">System Resource</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Performance/Tools/">Tools</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/">Public Key Infrastructure</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/Certificate-Authority/">Certificate Authority</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/Certificate-Management/">Certificate Management</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/Code-Signing/">Code Signing</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/DPAPI/">DPAPI</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/Fundamental/">Fundamental</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/SSL-TLS-Communication/">SSL TLS Communication</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/SSL-TLS-Connection/">SSL TLS Connection</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Public-Key-Infrastructure/Smart-Card-Logon/">Smart Card Logon</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Remote-Desktop/">Remote Desktop</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Remote-Desktop/Azure-Virtual-Desktop-AVD/">Azure Virtual Desktop (AVD)</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Remote-Desktop/Remote-Desktop-Service-RDS/">Remote Desktop Service (RDS)</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Remote-Desktop/Windows-Virtual-Desktop-WVD/">Windows Virtual Desktop (WVD)</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/RemoteAccess/">RemoteAccess</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/RemoteAccess/%E3%83%80%E3%82%A4%E3%83%A4%E3%83%AB%E3%82%A2%E3%83%83%E3%83%97%E6%8E%A5%E7%B6%9A/">ダイヤルアップ接続</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Security/">Security</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Security/WDAC/">WDAC</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Setup/">Setup</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Setup/Feature-Update-FU/">Feature Update (FU)</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Shell/">Shell</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Shell/Explorer/">Explorer</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Shell/Search/">Search</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Shell/StartMenu/">StartMenu</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Storage/">Storage</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Storage/Backup/">Backup</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Storage/FSRM/">FSRM</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Storage/Management/">Management</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Storage/StorageMigrationService/">StorageMigrationService</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Support-Request/">Support Request</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/UEFI/">UEFI</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/UEFI/Secure-Boot/">Secure Boot</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/">User Interface and Apps</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Command-Prompt/">Command Prompt</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/EventLog/">EventLog</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Installer/">Installer</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Language-Support/">Language Support</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Microsoft-Store/">Microsoft Store</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Performance/">Performance</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/PowerShell/">PowerShell</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Printing-%E5%8D%B0%E5%88%B7/">Printing (印刷)</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Server-Management/">Server Management</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Taskscheduler/">Taskscheduler</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps/Windows-Management-Instrumentation/">Windows Management Instrumentation</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/User-Interface-and-Apps-Language-support/">User Interface and Apps - Language support</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-365/">Windows 365</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-Admin-Center/">Windows Admin Center</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-Search/">Windows Search</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-Update/">Windows Update</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-Update/Delivery-Optimization-DO/">Delivery Optimization (DO)</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-Update/Feature-Update-FU/">Feature Update (FU)</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-Update/Quality-Update-QU/">Quality Update (QU)</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-Update/Windows-Update-Agent/">Windows Update Agent</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/Windows-Update/Windows-Update-Agent-WUA/">Windows Update Agent (WUA)</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/WirelessNetwork/">WirelessNetwork</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/blog/categories/WirelessNetwork/NPS/">NPS</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/WirelessNetwork/Wi-Fi/">Wi-Fi</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/WirelessNetwork/%E3%83%A2%E3%83%90%E3%82%A4%E3%83%AB-%E3%83%96%E3%83%AD%E3%83%BC%E3%83%89%E3%83%90%E3%83%B3%E3%83%89%E6%8E%A5%E7%B6%9A-LTE/">モバイル ブロードバンド接続 (LTE)</a></li></ul></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/shell/">shell</a></li><li class="category-list-item"><a class="category-list-link" href="/blog/categories/%E7%B5%84%E7%B9%94%E7%B4%B9%E4%BB%8B%E3%83%96%E3%83%AD%E3%82%B0%EF%BC%88Windows-Commercial%EF%BC%89/">組織紹介ブログ（Windows Commercial）</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最近の投稿</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/blog/2026/12/28/ActiveDirectory/Authentication/golden-ticket-krbtgt-password-reset/">ゴールデン チケット攻撃と krbtgt アカウントのパスワード リセットについて</a>
+          </li>
+        
+          <li>
+            <a href="/blog/2026/12/25/PublicKeyInfrastructure/DPAPI/DPAPI-Prompt-Deprecation/">秘密キー付き証明書のインポートで表示される「2027 年 4 月廃止」の警告について</a>
+          </li>
+        
+          <li>
+            <a href="/blog/2026/12/24/UserInterfaceAndApps/Taskscheduler/ScheduledTaskNotRunOnJanuaryFirst/">1 月 1 日 00:00:00 に開始するタスクが実行されない事象と回避方法</a>
+          </li>
+        
+          <li>
+            <a href="/blog/2026/12/17/Activation/WindowsServer2016-ESU-QA/">Windows Server 2016 ESU に関するよくあるお問い合わせ (オンプレミス環境)</a>
+          </li>
+        
+          <li>
+            <a href="/blog/2026/12/15/UserInterfaceAndApps/EventLog/ClassicEventLogRemoteCompatibility/">従来のイベント ログ操作コマンドをリモートで使用する際の制限事項と回避方法</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+    
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">アーカイブ</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/12/">2026 / 12</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/11/">2026 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/10/">2026 / 10</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/09/">2026 / 09</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/08/">2026 / 08</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/07/">2026 / 07</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/06/">2026 / 06</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/05/">2026 / 05</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/04/">2026 / 04</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/03/">2026 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/02/">2026 / 02</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2026/01/">2026 / 01</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/12/">2025 / 12</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/11/">2025 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/10/">2025 / 10</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/09/">2025 / 09</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/08/">2025 / 08</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/07/">2025 / 07</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/06/">2025 / 06</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/05/">2025 / 05</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/04/">2025 / 04</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/03/">2025 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/02/">2025 / 02</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2025/01/">2025 / 01</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/12/">2024 / 12</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/11/">2024 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/10/">2024 / 10</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/09/">2024 / 09</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/08/">2024 / 08</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/07/">2024 / 07</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/06/">2024 / 06</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/05/">2024 / 05</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/04/">2024 / 04</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/03/">2024 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/02/">2024 / 02</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2024/01/">2024 / 01</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/12/">2023 / 12</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/11/">2023 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/10/">2023 / 10</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/09/">2023 / 09</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/08/">2023 / 08</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/07/">2023 / 07</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/06/">2023 / 06</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/05/">2023 / 05</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/04/">2023 / 04</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/03/">2023 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/02/">2023 / 02</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2023/01/">2023 / 01</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/12/">2022 / 12</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/11/">2022 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/10/">2022 / 10</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/09/">2022 / 09</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/08/">2022 / 08</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/07/">2022 / 07</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/06/">2022 / 06</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/05/">2022 / 05</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/04/">2022 / 04</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/03/">2022 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/02/">2022 / 02</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2022/01/">2022 / 01</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/12/">2021 / 12</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/11/">2021 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/10/">2021 / 10</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/09/">2021 / 09</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/08/">2021 / 08</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/07/">2021 / 07</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/06/">2021 / 06</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/05/">2021 / 05</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/04/">2021 / 04</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/03/">2021 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/02/">2021 / 02</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2021/01/">2021 / 01</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2020/12/">2020 / 12</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2020/11/">2020 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2020/10/">2020 / 10</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2020/07/">2020 / 07</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2020/03/">2020 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/03/">2019 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2019/01/">2019 / 01</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/11/">2018 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/10/">2018 / 10</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/09/">2018 / 09</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/08/">2018 / 08</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/07/">2018 / 07</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/06/">2018 / 06</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/04/">2018 / 04</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2018/02/">2018 / 02</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2017/12/">2017 / 12</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2017/11/">2017 / 11</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2017/09/">2017 / 09</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2017/05/">2017 / 05</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2017/03/">2017 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2017/02/">2017 / 02</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2016/08/">2016 / 08</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2016/05/">2016 / 05</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2014/03/">2014 / 03</a></li><li class="archive-list-item"><a class="archive-list-link" href="/blog/archives/2012/02/">2012 / 02</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      &copy; 2026 Microsoft Japan Windows Technology Support Team<br>
+      Powered by <a href="http://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/blog/" class="mobile-nav-link">Home</a>
+  
+    <a href="/blog/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+<script src="//ajax.googleapis.com/ajax/libs/jquery/2.0.3/jquery.min.js"></script>
+
+
+<script src="/blog/js/script.js"></script>
+
+
+
+
+  </div>
+</body>
+</html>

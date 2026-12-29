@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330" viewBox="0 0 800 330" role="img">
+  <title>Kerberos 認証の流れ</title>
+  <style>
+    text { font-family: "Segoe UI", "Yu Gothic UI", Meiryo, "Hiragino Sans", sans-serif; font-size: 14px; fill: #1f1f1f; text-anchor: middle; }
+    .b { font-weight: 700; }
+    .s { font-size: 13px; }
+    .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#33475b"/>
+    </marker>
+  </defs>
+  <rect width="800" height="330" fill="#ffffff"/>
+  <g stroke="#9aa5b1" stroke-dasharray="4 4">
+    <line x1="120" y1="62" x2="120" y2="318"/>
+    <line x1="440" y1="62" x2="440" y2="318"/>
+    <line x1="690" y1="62" x2="690" y2="318"/>
+  </g>
+  <rect x="20" y="10" width="200" height="52" rx="6" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="120" y="32" class="b">クライアント</text>
+  <text x="120" y="51" class="s">ユーザー / コンピューター</text>
+  <rect x="340" y="10" width="200" height="52" rx="6" fill="#e8f1fb" stroke="#0f6cbd"/>
+  <text x="440" y="32" class="b">DC (KDC)</text>
+  <text x="440" y="51" class="s">チケットを発行</text>
+  <rect x="590" y="10" width="200" height="52" rx="6" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="690" y="32" class="b">リソース サーバー</text>
+  <text x="690" y="51" class="s">ファイル サーバーなど</text>
+  <g stroke="#33475b" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="120" y1="100" x2="440" y2="100"/>
+    <line x1="440" y1="138" x2="120" y2="138"/>
+    <line x1="120" y1="190" x2="440" y2="190"/>
+    <line x1="440" y1="228" x2="120" y2="228"/>
+    <line x1="120" y1="300" x2="690" y2="300"/>
+  </g>
+  <text x="280" y="92" class="halo b">① TGT を要求</text>
+  <text x="280" y="130" class="halo">TGT を発行 (krbtgt の鍵で暗号化)</text>
+  <text x="280" y="182" class="halo b">② TGT を提示して要求</text>
+  <text x="280" y="220" class="halo">サービス チケットを発行</text>
+  <text x="280" y="292" class="halo b">③ サービス チケットを提示してアクセス</text>
+  <rect x="455" y="162" width="220" height="50" rx="4" fill="#fff4ce" stroke="#986f0b"/>
+  <text x="565" y="183" class="s">krbtgt の鍵で TGT を復号し</text>
+  <text x="565" y="202" class="s">正当性を確認</text>
+</svg>

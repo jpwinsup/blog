@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="260" viewBox="0 0 800 260" role="img">
+  <title>krbtgt アカウントのパスワード リセットの進め方</title>
+  <style>
+    text { font-family: "Segoe UI", "Yu Gothic UI", Meiryo, "Hiragino Sans", sans-serif; font-size: 14px; fill: #1f1f1f; text-anchor: middle; }
+    .b { font-weight: 700; }
+    .s { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#33475b"/>
+    </marker>
+  </defs>
+  <rect width="800" height="260" fill="#ffffff"/>
+  <path d="M105 70L200 125L105 180L10 125Z" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="105" y="111" class="b">侵害対応で</text>
+  <text x="105" y="130" class="b">すぐに鍵を無効に</text>
+  <text x="105" y="149" class="b">する必要がある?</text>
+
+  <text x="180" y="38" class="b">はい</text>
+  <rect x="250" y="22" width="240" height="56" rx="6" fill="#e8f1fb" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="370" y="55" class="b">続けて 2 回リセット</text>
+  <rect x="530" y="12" width="260" height="76" rx="6" fill="#e8f5e9" stroke="#107c10" stroke-width="2"/>
+  <text x="660" y="36" class="b">ドメイン内の端末・サーバー</text>
+  <text x="660" y="56" class="b">(DC を含む) を再起動</text>
+  <text x="660" y="76" class="s">(暫定対処: klist purge)</text>
+  <text x="520" y="101" class="s">漏洩した鍵をすぐに使えなくできる</text>
+
+  <text x="180" y="221" class="b">いいえ (通常)</text>
+  <rect x="250" y="172" width="150" height="56" rx="6" fill="#e8f1fb" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="325" y="205">1 回目のリセット</text>
+  <rect x="440" y="172" width="160" height="56" rx="6" fill="#fff4ce" stroke="#986f0b" stroke-width="2"/>
+  <text x="520" y="205" class="b">10 時間以上待つ</text>
+  <rect x="640" y="172" width="150" height="56" rx="6" fill="#e8f1fb" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="715" y="205">2 回目のリセット</text>
+  <text x="520" y="250" class="s">待つ間は、漏洩した鍵で偽造された TGT も使える</text>
+
+  <g stroke="#33475b" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M105 70V50H250"/>
+    <path d="M490 50H530"/>
+    <path d="M105 180V200H250"/>
+    <path d="M400 200H440"/>
+    <path d="M600 200H640"/>
+  </g>
+</svg>

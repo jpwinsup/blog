@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="240" viewBox="0 0 800 240" role="img">
+  <title>2 回のリセットの間に 10 時間以上空ける理由</title>
+  <style>
+    text { font-family: "Segoe UI", "Yu Gothic UI", Meiryo, "Hiragino Sans", sans-serif; font-size: 14px; fill: #1f1f1f; text-anchor: middle; }
+    .b { font-weight: 700; }
+    .s { font-size: 13px; }
+    .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#33475b"/>
+    </marker>
+  </defs>
+  <rect width="800" height="240" fill="#ffffff"/>
+  <text x="62" y="20" class="s">時間の経過 →</text>
+  <text x="200" y="20" class="b">1 回目のリセット</text>
+  <text x="640" y="20" class="b">2 回目のリセット</text>
+  <rect x="150" y="42" width="410" height="32" rx="4" fill="#fde7e9" stroke="#c50f1f"/>
+  <rect x="200" y="88" width="590" height="32" rx="4" fill="#e8f5e9" stroke="#107c10"/>
+  <g stroke="#33475b" stroke-width="1.5" stroke-dasharray="5 4">
+    <line x1="200" y1="28" x2="200" y2="232"/>
+    <line x1="640" y1="28" x2="640" y2="232"/>
+  </g>
+  <text x="380" y="63" class="s halo">鍵 A で発行された正規の TGT (最長 10 時間)</text>
+  <text x="600" y="63" class="s b">期限切れ</text>
+  <text x="470" y="109" class="s halo">鍵 B で発行・更新された TGT</text>
+  <text x="715" y="109" class="s b halo">引き続き使用可</text>
+  <line x1="200" y1="148" x2="640" y2="148" stroke="#33475b" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="420" y="140" class="b halo">10 時間以上空ける</text>
+  <g fill="#f3f4f6" stroke="#5b6b7f">
+    <rect x="10" y="172" width="186" height="56" rx="4"/>
+    <rect x="204" y="172" width="432" height="56" rx="4"/>
+    <rect x="644" y="172" width="146" height="56" rx="4"/>
+  </g>
+  <text x="103" y="195" class="s">現在の鍵: A</text>
+  <text x="103" y="215" class="s">1 つ前の鍵: 以前の鍵</text>
+  <text x="420" y="195" class="s">現在の鍵: B</text>
+  <text x="420" y="215" class="s">1 つ前の鍵: A</text>
+  <text x="717" y="195" class="s">現在の鍵: C</text>
+  <text x="717" y="215" class="s">1 つ前の鍵: B</text>
+</svg>

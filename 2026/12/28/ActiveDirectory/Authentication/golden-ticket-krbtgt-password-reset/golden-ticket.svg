@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="230" viewBox="0 0 800 230" role="img">
+  <title>正規の TGT とゴールデン チケットの違い</title>
+  <style>
+    text { font-family: "Segoe UI", "Yu Gothic UI", Meiryo, "Hiragino Sans", sans-serif; font-size: 14px; fill: #1f1f1f; text-anchor: middle; }
+    .b { font-weight: 700; }
+    .s { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#33475b"/>
+    </marker>
+  </defs>
+  <rect width="800" height="230" fill="#ffffff"/>
+  <rect x="10" y="20" width="240" height="70" rx="6" fill="#e8f5e9" stroke="#107c10"/>
+  <text x="130" y="50" class="b">正規の TGT</text>
+  <text x="130" y="73" class="s">KDC が krbtgt の鍵で暗号化</text>
+  <rect x="10" y="140" width="240" height="70" rx="6" fill="#fde7e9" stroke="#c50f1f" stroke-width="2"/>
+  <text x="130" y="170" class="b">ゴールデン チケット</text>
+  <text x="130" y="193" class="s">漏洩した鍵で偽造された TGT</text>
+  <rect x="325" y="55" width="240" height="120" rx="6" fill="#e8f1fb" stroke="#0f6cbd"/>
+  <text x="445" y="83" class="b">DC (KDC)</text>
+  <text x="445" y="110" class="s">krbtgt の鍵で復号して確認</text>
+  <text x="445" y="138" class="s">偽造された TGT も</text>
+  <text x="445" y="158" class="s">同じ鍵で復号できてしまう</text>
+  <rect x="640" y="70" width="150" height="90" rx="6" fill="#fff4ce" stroke="#986f0b"/>
+  <text x="715" y="100" class="b">サービス チケット</text>
+  <text x="715" y="120" class="b">を発行</text>
+  <text x="715" y="145" class="s">リソースにアクセス</text>
+  <g stroke="#33475b" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="250" y1="55" x2="325" y2="95"/>
+    <line x1="250" y1="175" x2="325" y2="135"/>
+    <line x1="565" y1="115" x2="640" y2="115"/>
+  </g>
+</svg>

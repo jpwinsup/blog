@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="310" viewBox="0 0 800 310" role="img">
+  <title>新しい TGT を取得する方法</title>
+  <style>
+    text { font-family: "Segoe UI", "Yu Gothic UI", Meiryo, "Hiragino Sans", sans-serif; font-size: 14px; fill: #1f1f1f; text-anchor: middle; }
+    .b { font-weight: 700; }
+    .s { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#33475b"/>
+    </marker>
+  </defs>
+  <rect width="800" height="310" fill="#ffffff"/>
+  <rect x="270" y="10" width="260" height="42" rx="21" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="400" y="36" class="b">端末やサーバーごとに確認</text>
+  <path d="M400 80L520 122L400 164L280 122Z" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="400" y="127" class="b">すぐに再起動できる?</text>
+  <rect x="30" y="190" width="240" height="62" rx="6" fill="#e8f5e9" stroke="#107c10" stroke-width="2"/>
+  <text x="150" y="216" class="b">OS を再起動する</text>
+  <text x="150" y="238" class="s">最も確実な回復方法</text>
+  <rect x="530" y="190" width="240" height="62" rx="6" fill="#fff4ce" stroke="#986f0b"/>
+  <text x="650" y="216" class="b">klist でチケットを削除</text>
+  <text x="650" y="238" class="s">暫定的な対処</text>
+  <g stroke="#33475b" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M400 52V80"/>
+    <path d="M280 122H150V190"/>
+    <path d="M520 122H650V190"/>
+    <path d="M650 252V285H150V252"/>
+  </g>
+  <text x="215" y="113" class="b">はい</text>
+  <text x="585" y="113" class="b">いいえ</text>
+  <text x="400" y="277" class="s">チケットが残る場合は、再起動を計画する</text>
+</svg>

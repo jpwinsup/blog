@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="250" viewBox="0 0 800 250" role="img">
+  <title>2 回のリセットによる krbtgt の鍵の移り変わり</title>
+  <style>
+    text { font-family: "Segoe UI", "Yu Gothic UI", Meiryo, "Hiragino Sans", sans-serif; font-size: 14px; fill: #1f1f1f; text-anchor: middle; }
+    .b { font-weight: 700; }
+    .s { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#33475b"/>
+    </marker>
+  </defs>
+  <rect width="800" height="250" fill="#ffffff"/>
+  <g fill="none" stroke="#9aa5b1">
+    <rect x="5" y="8" width="210" height="234" rx="8"/>
+    <rect x="295" y="8" width="210" height="234" rx="8"/>
+    <rect x="585" y="8" width="210" height="234" rx="8"/>
+  </g>
+  <text x="110" y="34" class="b">リセット前</text>
+  <text x="400" y="34" class="b">1 回目のリセット後</text>
+  <text x="690" y="34" class="b">2 回目のリセット後</text>
+
+  <text x="110" y="61" class="s">現在の鍵</text>
+  <text x="400" y="61" class="s">現在の鍵</text>
+  <text x="690" y="61" class="s">現在の鍵</text>
+  <rect x="35" y="70" width="150" height="36" rx="4" fill="#fde7e9" stroke="#c50f1f" stroke-width="2"/>
+  <text x="110" y="93" class="b">鍵 A (漏洩)</text>
+  <rect x="325" y="70" width="150" height="36" rx="4" fill="#e8f5e9" stroke="#107c10"/>
+  <text x="400" y="93" class="b">鍵 B</text>
+  <rect x="615" y="70" width="150" height="36" rx="4" fill="#e8f5e9" stroke="#107c10"/>
+  <text x="690" y="93" class="b">鍵 C</text>
+
+  <text x="110" y="127" class="s">1 つ前の鍵</text>
+  <text x="400" y="127" class="s">1 つ前の鍵</text>
+  <text x="690" y="127" class="s">1 つ前の鍵</text>
+  <rect x="35" y="136" width="150" height="36" rx="4" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="110" y="159">以前の鍵</text>
+  <rect x="325" y="136" width="150" height="36" rx="4" fill="#fde7e9" stroke="#c50f1f" stroke-width="2"/>
+  <text x="400" y="159" class="b">鍵 A (漏洩)</text>
+  <rect x="615" y="136" width="150" height="36" rx="4" fill="#e8f5e9" stroke="#107c10"/>
+  <text x="690" y="159" class="b">鍵 B</text>
+
+  <rect x="12" y="192" width="196" height="36" rx="18" fill="#c50f1f"/>
+  <text x="110" y="215" class="s b" style="fill:#ffffff">鍵 A の偽造 TGT: 使用できる</text>
+  <rect x="302" y="192" width="196" height="36" rx="18" fill="#c50f1f"/>
+  <text x="400" y="215" class="s b" style="fill:#ffffff">鍵 A の偽造 TGT: 使用できる</text>
+  <rect x="592" y="192" width="196" height="36" rx="18" fill="#107c10"/>
+  <text x="690" y="215" class="s b" style="fill:#ffffff">鍵 A の偽造 TGT: 使用できない</text>
+
+  <g stroke="#33475b" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="217" y1="125" x2="293" y2="125"/>
+    <line x1="507" y1="125" x2="583" y2="125"/>
+  </g>
+  <text x="255" y="100" class="s">1 回目の</text>
+  <text x="255" y="117" class="s">リセット</text>
+  <text x="545" y="100" class="s">2 回目の</text>
+  <text x="545" y="117" class="s">リセット</text>
+</svg>

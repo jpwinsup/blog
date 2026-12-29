@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="310" viewBox="0 0 800 310" role="img">
+  <title>krbtgt アカウントのパスワード リセット手順の全体像</title>
+  <style>
+    text { font-family: "Segoe UI", "Yu Gothic UI", Meiryo, "Hiragino Sans", sans-serif; font-size: 14px; fill: #1f1f1f; text-anchor: middle; }
+    .b { font-weight: 700; }
+    .s { font-size: 13px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#33475b"/>
+    </marker>
+  </defs>
+  <rect width="800" height="310" fill="#ffffff"/>
+  <rect x="6" y="14" width="170" height="74" rx="6" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="91" y="40" class="s">手順 1</text>
+  <text x="91" y="65" class="b">現在の状態を記録</text>
+  <rect x="212" y="14" width="170" height="74" rx="6" fill="#e8f1fb" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="297" y="40" class="s">手順 2</text>
+  <text x="297" y="65" class="b">1 回目のリセット</text>
+  <rect x="418" y="14" width="170" height="74" rx="6" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="503" y="40" class="s">手順 3</text>
+  <text x="503" y="65" class="b">全 DC に複製</text>
+  <rect x="624" y="14" width="170" height="74" rx="6" fill="#e8f5e9" stroke="#107c10" stroke-width="2"/>
+  <text x="709" y="40" class="s">手順 4</text>
+  <text x="709" y="65" class="b">全 DC で反映を確認</text>
+
+  <g stroke="#33475b" stroke-width="2" fill="none">
+    <path d="M176 51H212" marker-end="url(#arrow)"/>
+    <path d="M382 51H418" marker-end="url(#arrow)"/>
+    <path d="M588 51H624" marker-end="url(#arrow)"/>
+    <path d="M709 88V125H590"/>
+    <path d="M210 125H91V162" marker-end="url(#arrow)"/>
+    <path d="M176 204H212" marker-end="url(#arrow)"/>
+    <path d="M382 204H418" marker-end="url(#arrow)"/>
+  </g>
+  <rect x="210" y="107" width="380" height="36" rx="6" fill="#fff4ce" stroke="#986f0b" stroke-dasharray="5 4"/>
+  <text x="400" y="130" class="s">通常は、ここで 10 時間以上待つ</text>
+
+  <rect x="6" y="162" width="170" height="84" rx="6" fill="#e8f1fb" stroke="#0f6cbd" stroke-width="2"/>
+  <text x="91" y="186" class="s">手順 5</text>
+  <text x="91" y="210" class="b">2 回目のリセット</text>
+  <text x="91" y="233" class="s">(手順 2 から 4)</text>
+  <rect x="212" y="162" width="170" height="84" rx="6" fill="#e8f5e9" stroke="#107c10" stroke-width="2"/>
+  <text x="297" y="186" class="s">手順 6</text>
+  <text x="297" y="210" class="b">再起動</text>
+  <text x="297" y="233" class="s">(暫定対処: klist purge)</text>
+  <rect x="418" y="162" width="170" height="84" rx="6" fill="#f3f4f6" stroke="#5b6b7f"/>
+  <text x="503" y="186" class="s">手順 7</text>
+  <text x="503" y="210" class="b">動作確認と</text>
+  <text x="503" y="233" class="b">バックアップ</text>
+
+  <path d="M297 246V256" stroke="#986f0b" stroke-dasharray="5 4"/>
+  <rect x="147" y="256" width="300" height="48" rx="6" fill="#fff4ce" stroke="#986f0b" stroke-dasharray="5 4"/>
+  <text x="297" y="276" class="s">10 時間以上空けた場合は、認証に失敗する</text>
+  <text x="297" y="295" class="s">端末やサーバーがあれば実施</text>
+</svg>
